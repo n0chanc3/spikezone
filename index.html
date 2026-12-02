@@ -6,91 +6,101 @@
 <title>Spike Zone</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #ffffff; --soft: #f3f3f3; --text: #111111; --muted: #7a7a7a; --line: #e6e6e6;
-  --accent: #111111; --hot: #e3261c;
+  --bg: #ffffff; --soft: #f2f2f2; --tile: #f4f4f4; --text: #111111; --muted: #777; --line: #e5e5e5;
+  --accent: #111111; --accent-text: #fff; --hot: #e3261c;
 }
+:root.dark { --bg: #151516; --soft: #232325; --tile: #f4f4f4; --text: #f2f2f2; --muted: #9a9a9e; --line: #2c2c2e; --accent: #f2f2f2; --accent-text: #111; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Inter, system-ui, sans-serif; }
-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); overscroll-behavior-y: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.head { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 16px 0; }
-.brand { display: flex; align-items: center; justify-content: space-between; }
-.logo { font: 700 22px/1 Oswald, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
-.logo i { font-style: normal; color: var(--hot); }
-.sub { font-size: 12px; color: var(--muted); }
-.search { margin-top: 12px; position: relative; }
-.search input { width: 100%; padding: 11px 14px 11px 38px; border: 0; border-radius: 10px; background: var(--soft); font: inherit; color: var(--text); outline: none; }
-.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
-.pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; margin: 0 -16px; scrollbar-width: none; }
-.pills::-webkit-scrollbar { display: none; }
-.pill { flex: none; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
-.pill b { font-weight: 500; color: var(--muted); margin-left: 3px; }
-.pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.pill.on b { color: #bbb; }
-.bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 16px 10px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.bar select { border: 0; background: none; font: 600 13px Inter, sans-serif; color: var(--text); }
-.sizes { padding: 10px 16px 0; }
-.sizes .pills { padding-top: 0; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 10px; padding: 14px 12px; }
-@media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-.card { text-align: left; display: block; }
-.ph { aspect-ratio: 1 / 1; background: var(--soft); border-radius: 10px; overflow: hidden; position: relative; }
-.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tag { position: absolute; left: 8px; top: 8px; background: var(--hot); color: #fff; font: 700 11px Oswald, sans-serif; letter-spacing: .06em; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; }
-.card .k { font-size: 12px; color: var(--muted); margin-top: 8px; }
-.card .n { font-weight: 600; font-size: 14px; line-height: 1.25; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.card .p { font: 600 18px Oswald, sans-serif; margin-top: 4px; display: flex; align-items: baseline; gap: 8px; }
-.card .p small { font: 500 12.5px Inter, sans-serif; color: var(--muted); }
-.empty { padding: 48px 24px; text-align: center; color: var(--muted); }
-.empty button { margin-top: 10px; color: var(--text); font-weight: 600; text-decoration: underline; }
 
-.sheet { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; transform: translateX(100%); transition: transform .25s ease; }
+/* compact sticky filters */
+.head { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 12px 0; border-bottom: 1px solid var(--line); }
+.brand { font: 700 20px/1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .03em; margin: 2px 4px 10px; }
+.brand i { font-style: normal; color: var(--hot); }
+.tg .brand { display: none; }
+.row { display: flex; gap: 8px; align-items: center; }
+.search { flex: 1; position: relative; }
+.search input { width: 100%; height: 38px; padding: 0 34px 0 34px; border: 0; border-radius: 10px; background: var(--soft); font: inherit; font-size: 15px; color: var(--text); outline: none; -webkit-appearance: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search svg { position: absolute; left: 11px; top: 11px; }
+.search .x { position: absolute; right: 6px; top: 5px; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); font-size: 16px; display: none; }
+.search.has .x { display: block; }
+.sort { height: 38px; padding: 0 10px; border-radius: 10px; background: var(--soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pills { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pills + .pills { padding-top: 0; }
+.pill { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--soft); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.pill b { font-weight: 500; opacity: .55; margin-left: 4px; }
+.pill.on { background: var(--accent); color: var(--accent-text); }
+.pill.size { min-width: 44px; padding: 0 10px; }
+
+/* grid */
+.count { padding: 10px 14px 0; font-size: 13px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; padding: 10px 12px; }
+@media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+.card { text-align: left; display: block; min-width: 0; align-self: start; }
+.ph { aspect-ratio: 1 / 1; background: var(--tile); border-radius: 12px; overflow: hidden; position: relative; }
+.ph img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tag { position: absolute; left: 7px; top: 7px; background: var(--hot); color: #fff; font: 700 10.5px Oswald, sans-serif; letter-spacing: .06em; padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
+.card .n { font-weight: 600; font-size: 13.5px; line-height: 1.3; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .p { margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card .p strong { font: 700 17px Oswald, sans-serif; }
+.card .p span { font-size: 12px; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 1px 6px; }
+.empty, .more { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 28px 16px; font-size: 14px; }
+.link { color: var(--text); font-weight: 600; text-decoration: underline; margin-top: 8px; display: inline-block; }
+
+/* item page */
+.sheet { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; transform: translateY(100%); transition: transform .25s ease; overscroll-behavior: contain; }
 .sheet.open { transform: none; }
-.gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--soft); }
+.galwrap { position: relative; background: var(--tile); }
+.gal { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .gal::-webkit-scrollbar { display: none; }
-.gal img { flex: 0 0 100%; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; scroll-snap-align: center; }
-.dots { display: flex; justify-content: center; gap: 6px; padding: 10px 0 0; }
-.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
-.dots i.on { background: var(--text); }
-.sheet .body { padding: 6px 16px 120px; }
+.gal img { flex: 0 0 100%; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; scroll-snap-align: center; }
+.counter { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.sheet .body { padding: 14px 16px 120px; }
 .sheet .k { color: var(--muted); font-size: 13px; }
-.sheet h1 { font: 600 24px/1.15 Oswald, sans-serif; margin: 4px 0 6px; }
+.sheet h1 { font: 700 23px/1.15 Oswald, sans-serif; margin: 4px 0 6px; }
 .sheet .price { font: 700 28px Oswald, sans-serif; }
-.sw { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
-.sw button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; }
-.sw button.on { border-color: var(--text); font-weight: 600; }
-.lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 16px; }
-.spec { margin: 16px 0 0; border-top: 1px solid var(--line); }
-.spec div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.spec dt { color: var(--muted); }
+.lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+.vars { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.vars::-webkit-scrollbar { display: none; }
+.var { flex: none; width: 92px; text-align: left; }
+.var .ph { border: 2px solid transparent; border-radius: 10px; }
+.var.on .ph { border-color: var(--text); }
+.var div:last-child { font-size: 12px; margin-top: 4px; line-height: 1.25; }
+.var b { display: block; font-size: 13px; }
+.spec { margin: 18px 0 0; }
+.spec div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.spec dt { color: var(--muted); flex: none; }
 .spec dd { margin: 0; text-align: right; }
 .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
-.back { position: fixed; top: 12px; left: 12px; z-index: 31; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 1px 6px rgba(0,0,0,.15); font-size: 18px; display: none; }
-.sheet.open ~ .back { display: block; }
-.tg .back { display: none !important; }
-.buy { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; padding: 15px; border-radius: 12px; background: var(--accent); color: #fff; font: 600 16px Inter, sans-serif; display: none; }
-.sheet.open ~ .buy { display: block; }
-.tg .buy { display: none !important; }
+/* outside Telegram: own back / order buttons */
+.back { position: fixed; top: 12px; left: 12px; z-index: 31; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.92); color: #111; box-shadow: 0 1px 6px rgba(0,0,0,.18); font-size: 18px; display: none; }
+.buy { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; height: 52px; border-radius: 12px; background: var(--accent); color: var(--accent-text); font: 600 16px Inter, sans-serif; display: none; }
+.sheet.open ~ .back, .sheet.open ~ .buy { display: block; }
+.tg .back, .tg .buy { display: none !important; }
 </style>
 </head>
 <body>
 <header class="head">
-  <div class="brand">
-    <div><div class="logo">Spike <i>Zone</i></div><div class="sub">в наявності · доставка Новою Поштою</div></div>
+  <div class="brand">Spike <i>Zone</i></div>
+  <div class="row">
+    <label class="search" id="sbox">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" enterkeyhint="search" placeholder="Пошук" autocomplete="off">
+      <button class="x" id="qx" type="button" aria-label="Очистити">✕</button>
+    </label>
+    <button class="sort" id="sort">Популярні</button>
   </div>
-  <label class="search">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Пошук: maxfly, шорти, 42…" autocomplete="off">
-  </label>
   <div class="pills" id="types"></div>
+  <div class="pills" id="sizes"></div>
 </header>
-<div class="sizes"><div class="pills" id="sizes"></div></div>
-<div class="bar"><span id="cnt"></span>
-  <select id="sort"><option value="site">Рекомендовані</option><option value="cheap">Дешевші</option><option value="dear">Дорожчі</option><option value="new">Спочатку нові</option></select>
-</div>
+<div class="count" id="cnt"></div>
 <main class="grid" id="grid"></main>
 
 <div class="sheet" id="sheet"></div>
@@ -101,35 +111,49 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <script>
 const tg = window.Telegram && Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== "unknown");
+function applyTheme() {
+  const dark = inTg ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", dark);
+  if (inTg) try { const c = dark ? "#151516" : "#ffffff"; tg.setHeaderColor(c); tg.setBackgroundColor(c); tg.setBottomBarColor && tg.setBottomBarColor(c); } catch (e) {}
+}
 if (inTg) {
   document.body.classList.add("tg");
   tg.ready(); tg.expand();
-  try { tg.setHeaderColor("#ffffff"); tg.setBackgroundColor("#ffffff"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+  tg.onEvent("themeChanged", applyTheme);
 }
+applyTheme();
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const money = n => n.toLocaleString("uk-UA").replace(/ /g, " ");
 const tick = () => { try { inTg && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+const thumb = src => src.replace(/^img\//, "img/t/");
+const store = { get(k) { try { return JSON.parse(localStorage.getItem("sz_" + k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem("sz_" + k, JSON.stringify(v)); } catch (e) {} } };
 
 const TYPES = [["all", "Усе"], ["spikes", "Шиповки"], ["road", "Кросівки"], ["shorts", "Шорти"], ["tops", "Майки"], ["tights", "Тайтси"], ["other", "Інше"]];
+const SORTS = [["site", "Популярні"], ["cheap", "Дешевші"], ["dear", "Дорожчі"], ["new", "Нові"]];
 const typeOf = it => ["spikes", "road", "shorts", "tops", "tights"].includes(it.type) ? it.type : "other";
 const sizeOf = it => String(it.size).replace(/\s*EU$/, "");
 const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
+const isRealSize = s => isFinite(parseFloat(s)) || LETTERS.includes(s);
 const rank = s => isFinite(parseFloat(s)) ? parseFloat(s) : LETTERS.includes(s) ? 1000 + LETTERS.indexOf(s) : 2000;
 const keyOf = it => (it.imgs[0].match(/img\/(.+)_\d+\.\w+$/) || [])[1];
-const st = { type: "all", size: null, q: "", sort: "site" };
+const metaOf = it => META[keyOf(it)] || {};
+const st = Object.assign({ type: "all", size: null, sort: "site" }, store.get("f") || {}, { q: "" });
 let current = null;
 
-function pill(label, count, on, fn) {
+function pill(label, count, on, fn, cls = "") {
   const b = document.createElement("button");
-  b.className = "pill" + (on ? " on" : "");
+  b.className = "pill " + cls + (on ? " on" : "");
   b.innerHTML = esc(label) + (count != null ? `<b>${count}</b>` : "");
-  b.onclick = () => { tick(); fn(); };
+  b.onclick = () => { tick(); fn(); store.set("f", { type: st.type, size: st.size, sort: st.sort }); };
   return b;
 }
 function matches(it) {
   if (!st.q) return true;
-  const hay = (it.name + " " + it.kind + " " + it.color + " " + it.size).toLowerCase();
+  const hay = (it.name + " " + it.kind + " " + it.color + " " + (metaOf(it).cn || "") + " " + sizeOf(it)).toLowerCase();
   return st.q.split(/\s+/).every(w => hay.includes(w));
 }
 function render() {
@@ -137,87 +161,114 @@ function render() {
   const ty = $("types"); ty.innerHTML = "";
   TYPES.forEach(([k, label]) => {
     const n = k === "all" ? base.length : base.filter(it => typeOf(it) === k).length;
-    if (n || st.type === k) ty.appendChild(pill(label, n, st.type === k, () => { st.type = k; st.size = null; render(); }));
+    if (n || st.type === k) ty.appendChild(pill(label, n, st.type === k, () => { st.type = k; st.size = null; render(); scrollTo(0, 0); }));
   });
   const pool = base.filter(it => st.type === "all" || typeOf(it) === st.type);
-  const sizes = [...new Set(pool.map(sizeOf))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  // sizes only make sense inside one category (shoe sizes and S/M/L don't mix)
+  const sizes = st.type === "all" ? [] : [...new Set(pool.map(sizeOf).filter(isRealSize))].sort((a, b) => rank(a) - rank(b));
+  if (st.size && !sizes.includes(st.size)) st.size = null;
   const sz = $("sizes"); sz.innerHTML = "";
+  sz.style.display = sizes.length > 1 ? "" : "none";
   if (sizes.length > 1) {
     sz.appendChild(pill("Усі розміри", null, !st.size, () => { st.size = null; render(); }));
-    sizes.forEach(s => sz.appendChild(pill(s, null, st.size === s, () => { st.size = s; render(); })));
+    sizes.forEach(s => sz.appendChild(pill(s, null, st.size === s, () => { st.size = st.size === s ? null : s; render(); }, "size")));
   }
   let list = pool.filter(it => !st.size || sizeOf(it) === st.size);
   if (st.sort === "cheap") list = list.slice().sort((a, b) => a.price - b.price);
   if (st.sort === "dear") list = list.slice().sort((a, b) => b.price - a.price);
   if (st.sort === "new") list = list.slice().sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+  $("sort").textContent = SORTS.find(s => s[0] === st.sort)[1] + " ▾";
   $("cnt").textContent = list.length + " " + plural(list.length, ["товар", "товари", "товарів"]);
-  $("grid").innerHTML = list.length ? list.map(it => `
+  $("grid").innerHTML = list.map(it => `
     <button class="card" data-i="${STOCK.indexOf(it)}">
-      <div class="ph"><img loading="lazy" src="${esc(it.imgs[0])}" alt="">${it.isNew ? '<span class="tag">Нові</span>' : ""}</div>
-      <div class="k">${esc(it.kind.split("·")[0].trim())}</div>
+      <div class="ph"><img loading="lazy" decoding="async" src="${esc(thumb(it.imgs[0]))}" alt="">${it.isNew ? '<span class="tag">Нові</span>' : ""}</div>
       <div class="n">${esc(it.name)}</div>
-      <div class="p">${money(it.price)} грн <small>${esc(it.size)}</small></div>
-    </button>`).join("")
-    : `<div class="empty" style="grid-column:1/-1">Нічого не знайшли<br><button id="reset">Скинути фільтри</button></div>`;
-  const r = $("reset"); if (r) r.onclick = () => { st.type = "all"; st.size = null; st.q = ""; $("q").value = ""; render(); };
+      <div class="p"><strong>${money(it.price)} грн</strong><span>${esc(sizeOf(it))}</span></div>
+    </button>`).join("") + (list.length
+      ? `<div class="more">Немає потрібного розміру чи моделі?<br><button class="link" data-ask="1">Знайдемо під замовлення</button></div>`
+      : `<div class="empty">Нічого не знайшли.<br><button class="link" id="reset">Скинути фільтри</button><br><button class="link" data-ask="1">Знайти під замовлення</button></div>`);
+  const r = $("reset"); if (r) r.onclick = () => { st.type = "all"; st.size = null; st.q = ""; $("q").value = ""; $("sbox").classList.remove("has"); render(); };
 }
 function plural(n, f) { const a = n % 10, b = n % 100; return f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 1 : 2]; }
 
-$("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); render(); });
-$("sort").addEventListener("change", e => { st.sort = e.target.value; render(); });
-$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openItem(STOCK[+c.dataset.i]); });
+$("q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); $("sbox").classList.toggle("has", !!st.q); render(); });
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+$("qx").onclick = e => { e.preventDefault(); $("q").value = ""; st.q = ""; $("sbox").classList.remove("has"); render(); };
+$("sort").onclick = () => {
+  tick();
+  const i = SORTS.findIndex(s => s[0] === st.sort);
+  st.sort = SORTS[(i + 1) % SORTS.length][0];
+  store.set("f", { type: st.type, size: st.size, sort: st.sort });
+  render();
+};
+$("grid").addEventListener("click", e => {
+  if (e.target.closest("[data-ask]")) return ask();
+  const c = e.target.closest(".card"); if (c) openItem(STOCK[+c.dataset.i]);
+});
 
-function siblings(it) {
-  const m = META[keyOf(it)];
-  if (!m) return [];
-  return STOCK.filter(o => o !== it && (META[keyOf(o)] || {}).g === m.g);
+function variants(it) {
+  const m = metaOf(it);
+  const group = m.g ? STOCK.filter(o => metaOf(o).g === m.g) : [it];
+  return group.sort((a, b) => rank(sizeOf(a)) - rank(sizeOf(b)));
 }
 function openItem(it) {
   current = it; tick();
-  const sib = siblings(it);
-  const all = [it, ...sib].sort((a, b) => rank(sizeOf(a)) - rank(sizeOf(b)));
-  const m = META[keyOf(it)] || {};
+  const vars = variants(it);
+  const m = metaOf(it);
   $("sheet").innerHTML = `
-    <div class="gal" id="gal">${it.imgs.map(s => `<img src="${esc(s)}" alt="">`).join("")}</div>
-    <div class="dots" id="dots">${it.imgs.length > 1 ? it.imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div>
+    <div class="galwrap">
+      <div class="gal" id="gal">${it.imgs.map((s, i) => `<img src="${esc(i ? s : s)}" alt="" ${i > 1 ? 'loading="lazy"' : ""}>`).join("")}</div>
+      ${it.imgs.length > 1 ? `<div class="counter" id="counter">1 / ${it.imgs.length}</div>` : ""}
+    </div>
     <div class="body">
       <div class="k">${esc(it.kind)}</div>
       <h1>${esc(it.name)}</h1>
       <div class="price">${money(it.price)} грн</div>
-      ${all.length > 1 ? `<div class="lbl">Інші варіанти</div><div class="sw">${all.map(o =>
-        `<button class="${o === it ? "on" : ""}" data-i="${STOCK.indexOf(o)}">${esc(sizeOf(o))} · ${esc((META[keyOf(o)] || {}).cn || o.color)}</button>`).join("")}</div>` : ""}
+      ${vars.length > 1 ? `<div class="lbl">Ця модель у наявності</div><div class="vars">${vars.map(o => `
+        <button class="var ${o === it ? "on" : ""}" data-i="${STOCK.indexOf(o)}">
+          <div class="ph"><img src="${esc(thumb(o.imgs[0]))}" alt=""></div>
+          <div><b>${esc(sizeOf(o))}</b>${money(o.price)} грн</div>
+        </button>`).join("")}</div>` : ""}
       <dl class="spec">
         <div><dt>Розмір</dt><dd>${esc(it.size)}</dd></div>
         <div><dt>Колір</dt><dd>${esc(m.cn || it.color)}</dd></div>
         <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>
-        <div><dt>Доставка</dt><dd>Нова Пошта, по всій Україні</dd></div>
+        <div><dt>Доставка</dt><dd>Нова Пошта по Україні</dd></div>
       </dl>
-      <div class="note">Натисніть «Замовити» — відкриється чат з продавцем з уже готовим повідомленням.</div>
+      <div class="note">«Замовити» відкриє чат із продавцем, повідомлення вже буде написане — лишиться надіслати.</div>
     </div>`;
   const gal = $("gal");
-  gal.onscroll = () => {
-    const i = Math.round(gal.scrollLeft / gal.clientWidth);
-    [...$("dots").children].forEach((d, j) => d.classList.toggle("on", i === j));
-  };
-  $("sheet").querySelectorAll(".sw button").forEach(b => b.onclick = () => openItem(STOCK[+b.dataset.i]));
+  gal.onscroll = () => { const c = $("counter"); if (c) c.textContent = Math.round(gal.scrollLeft / gal.clientWidth) + 1 + " / " + it.imgs.length; };
+  $("sheet").querySelectorAll(".var").forEach(b => b.onclick = () => { if (+b.dataset.i !== STOCK.indexOf(current)) openItem(STOCK[+b.dataset.i]); });
   $("sheet").scrollTop = 0;
   $("sheet").classList.add("open");
-  $("buy").textContent = `Замовити · ${money(it.price)} грн`;
+  document.body.style.overflow = "hidden";
+  const label = `Замовити · ${money(it.price)} грн`;
+  $("buy").textContent = label;
   if (inTg) {
     tg.BackButton.show();
-    tg.MainButton.setParams({ text: `Замовити · ${money(it.price)} грн`, color: "#111111", text_color: "#ffffff", is_visible: true, is_active: true });
+    tg.MainButton.setParams({ text: label, is_visible: true, is_active: true,
+      color: document.documentElement.classList.contains("dark") ? "#f2f2f2" : "#111111",
+      text_color: document.documentElement.classList.contains("dark") ? "#111111" : "#ffffff" });
   }
 }
 function closeItem() {
   current = null;
   $("sheet").classList.remove("open");
+  document.body.style.overflow = "";
   if (inTg) { tg.BackButton.hide(); tg.MainButton.hide(); }
 }
-function order() {
-  if (!current) return;
-  const text = `Хочу замовити: ${current.name}, розмір ${current.size}, ${money(current.price)} грн`;
+function openChat(text) {
   const url = `https://t.me/${ORDER_TO}?text=${encodeURIComponent(text)}`;
+  try { inTg && tg.HapticFeedback.impactOccurred("medium"); } catch (e) {}
   if (inTg) tg.openTelegramLink(url); else window.open(url, "_blank");
+}
+function order() {
+  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.size}, ${current.cond}, ${money(current.price)} грн`);
+}
+function ask() {
+  const what = st.q ? ` (шукаю: ${st.q})` : "";
+  openChat(`Привіт! Не знайшов у каталозі потрібне${what}. Розмір: `);
 }
 $("back").onclick = closeItem;
 $("buy").onclick = order;
