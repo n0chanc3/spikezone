@@ -84,6 +84,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .buy { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; height: 52px; border-radius: 12px; background: var(--accent); color: var(--accent-text); font: 600 16px Inter, sans-serif; display: none; }
 .sheet.open ~ .back, .sheet.open ~ .buy { display: block; }
 .tg .back, .tg .buy { display: none !important; }
+.gal img { max-height: 75vh; }
+
+/* wide windows (Telegram Desktop, browser): catalogue centred, item page in two columns */
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 700px) {
+  .head { padding-left: max(12px, calc((100vw - 1100px) / 2 + 12px)); padding-right: max(12px, calc((100vw - 1100px) / 2 + 12px)); }
+  .count, .grid { max-width: 1100px; margin: 0 auto; }
+  .sheet { display: grid; grid-template-columns: minmax(0, 620px) 400px; justify-content: center; align-items: start; gap: 32px; padding: 24px; }
+  .galwrap { position: sticky; top: 0; border-radius: 16px; overflow: hidden; }
+  .gal img { max-height: calc(100vh - 48px); }
+  .sheet .body { padding: 8px 0 100px; }
+  .back { top: 32px; left: 32px; }
+  .buy { left: auto; width: 400px; right: max(24px, calc((100vw - 1052px) / 2)); }
+}
 </style>
 </head>
 <body>
