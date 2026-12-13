@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .var.on .ph { border-color: var(--text); }
 .var div:last-child { font-size: 12px; margin-top: 4px; line-height: 1.25; }
 .var b { display: block; font-size: 13px; }
+.szs { display: flex; flex-wrap: wrap; gap: 6px; }
 .spec { margin: 18px 0 0; }
 .spec div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .spec dt { color: var(--muted); flex: none; }
@@ -156,7 +157,18 @@ const rank = s => isFinite(parseFloat(s)) ? parseFloat(s) : LETTERS.includes(s) 
 const keyOf = it => (it.imgs[0].match(/img\/(.+)_\d+\.\w+$/) || [])[1];
 const metaOf = it => META[keyOf(it)] || {};
 const st = Object.assign({ type: "all", size: null, sort: "site" }, store.get("f") || {}, { q: "" });
-let current = null;
+let current = null, curSize = null;
+// store items come in any size: shoes "на вибір", clothing in the priority ranges
+const ANY = "на вибір";
+const RANGE = { "XS–S": ["XS", "S"], "M–L": ["M", "L"] };
+const fits = (v, z) => sizeOf(v) === z || (RANGE[v.size] || []).includes(z) || (v.size === ANY && !!v.shop && (z === ANY || isFinite(parseFloat(z))));
+const firstSize = v => RANGE[v.size] ? RANGE[v.size][0] : sizeOf(v);
+function sizesOf(group) {
+  const out = new Set();
+  group.forEach(v => (RANGE[v.size] || [sizeOf(v)]).forEach(z => out.add(z)));
+  const real = [...out].filter(z => z !== ANY).sort((a, b) => rank(a) - rank(b));
+  return out.has(ANY) ? real.concat([ANY]) : real;
+}
 
 function pill(label, count, on, fn, cls = "") {
   const b = document.createElement("button");
@@ -187,7 +199,7 @@ function render() {
     sz.appendChild(pill("Усі розміри", null, !st.size, () => { st.size = null; render(); }));
     sizes.forEach(s => sz.appendChild(pill(s, null, st.size === s, () => { st.size = st.size === s ? null : s; render(); }, "size")));
   }
-  let list = pool.filter(it => !st.size || sizeOf(it) === st.size || !!it.shop);
+  let list = pool.filter(it => !st.size || fits(it, st.size));
   if (st.sort === "cheap") list = list.slice().sort((a, b) => a.price - b.price);
   if (st.sort === "dear") list = list.slice().sort((a, b) => b.price - a.price);
   if (st.sort === "new") list = list.slice().sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
@@ -217,7 +229,7 @@ $("sort").onclick = () => {
 };
 $("grid").addEventListener("click", e => {
   if (e.target.closest("[data-ask]")) return ask();
-  const c = e.target.closest(".card"); if (c) openItem(STOCK[+c.dataset.i]);
+  const c = e.target.closest(".card"); if (c) { curSize = null; openItem(STOCK[+c.dataset.i], st.size); }
 });
 
 function variants(it) {
@@ -225,26 +237,31 @@ function variants(it) {
   const group = m.g ? STOCK.filter(o => metaOf(o).g === m.g) : [it];
   return group.sort((a, b) => rank(sizeOf(a)) - rank(sizeOf(b)));
 }
-function openItem(it) {
+function openItem(it, size) {
   current = it; tick();
   const vars = variants(it);
   const m = metaOf(it);
+  curSize = size && fits(it, size) ? size : curSize && fits(it, curSize) && vars.length > 1 ? curSize : firstSize(it);
+  const sizes = sizesOf(vars);
+  const cols = vars.filter(o => fits(o, curSize));
   $("sheet").innerHTML = `
     <div class="galwrap">
-      <div class="gal" id="gal">${it.imgs.map((s, i) => `<img src="${esc(i ? s : s)}" alt="" ${i > 1 ? 'loading="lazy"' : ""}>`).join("")}</div>
+      <div class="gal" id="gal">${it.imgs.map((s, i) => `<img src="${esc(s)}" alt="" ${i > 1 ? 'loading="lazy"' : ""}>`).join("")}</div>
       ${it.imgs.length > 1 ? `<div class="counter" id="counter">1 / ${it.imgs.length}</div>` : ""}
     </div>
     <div class="body">
       <div class="k">${esc(it.kind)}</div>
       <h1>${esc(it.name)}</h1>
       <div class="price">${money(it.price)} грн</div>
-      ${vars.length > 1 ? `<div class="lbl">Ця модель у наявності</div><div class="vars">${vars.map(o => `
+      ${vars.length > 1 ? `<div class="lbl">Розмір</div><div class="szs">${sizes.map(z =>
+        `<button class="pill size ${z === curSize ? "on" : ""}" data-z="${esc(z)}">${esc(z)}</button>`).join("")}</div>
+      <div class="lbl">Колір у розмірі ${esc(curSize)}</div><div class="vars">${cols.map(o => `
         <button class="var ${o === it ? "on" : ""}" data-i="${STOCK.indexOf(o)}">
           <div class="ph"><img src="${esc(thumb(o.imgs[0]))}" alt=""></div>
-          <div><b>${esc(sizeOf(o))}</b>${money(o.price)} грн</div>
+          <div><b>${money(o.price)} грн</b>${esc((metaOf(o).cn || o.color).replace(/^нові з магазину · /, "нові · "))}</div>
         </button>`).join("")}</div>` : ""}
       <dl class="spec">
-        <div><dt>Розмір</dt><dd>${esc(it.size)}</dd></div>
+        <div><dt>Розмір</dt><dd>${esc(it.shop ? (curSize === ANY ? "будь-який, напишіть свій" : curSize + " (або інший, який є в магазині)") : it.size)}</dd></div>
         <div><dt>Колір</dt><dd>${esc(m.cn || it.color)}</dd></div>
         <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>${it.shop ? `<div><dt>Наявність</dt><dd>нова, з магазину (${esc(it.shop)}), будь-який розмір, який там є; 3–4 тижні. Ціна вже з доставкою й митом</dd></div>` : ""}
         <div><dt>Доставка</dt><dd>Нова Пошта по Україні</dd></div>
@@ -253,7 +270,13 @@ function openItem(it) {
     </div>`;
   const gal = $("gal");
   gal.onscroll = () => { const c = $("counter"); if (c) c.textContent = Math.round(gal.scrollLeft / gal.clientWidth) + 1 + " / " + it.imgs.length; };
-  $("sheet").querySelectorAll(".var").forEach(b => b.onclick = () => { if (+b.dataset.i !== STOCK.indexOf(current)) openItem(STOCK[+b.dataset.i]); });
+  $("sheet").querySelectorAll(".var").forEach(b => b.onclick = () => { if (+b.dataset.i !== STOCK.indexOf(current)) openItem(STOCK[+b.dataset.i], curSize); });
+  $("sheet").querySelectorAll(".szs .pill").forEach(b => b.onclick = () => {
+    const z = b.dataset.z; if (z === curSize) return;
+    const ok = vars.filter(o => fits(o, z));
+    const next = fits(current, z) ? current : ok.find(o => metaOf(o).cn === m.cn) || ok.find(o => !o.shop) || ok[0];
+    openItem(next, z);
+  });
   $("sheet").scrollTop = 0;
   $("sheet").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -278,7 +301,7 @@ function openChat(text) {
   if (inTg) tg.openTelegramLink(url); else window.open(url, "_blank");
 }
 function order() {
-  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.shop ? "(напишу свій)" : current.size}, ${current.cond}, ${money(current.price)} грн`);
+  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.shop ? (curSize === ANY ? "(напишу свій)" : curSize) : current.size}, ${current.cond}, ${money(current.price)} грн`);
 }
 function ask() {
   const what = st.q ? ` (шукаю: ${st.q})` : "";
