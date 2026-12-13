@@ -122,7 +122,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <button class="back" id="back" aria-label="Назад">←</button>
 <button class="buy" id="buy"></button>
 
-<script src="data.js?v=aa6adaba"></script>
+<script src="data.js?v=bdd0b5eb"></script>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== "unknown");
@@ -158,17 +158,17 @@ const keyOf = it => (it.imgs[0].match(/img\/(.+)_\d+\.\w+$/) || [])[1];
 const metaOf = it => META[keyOf(it)] || {};
 const st = Object.assign({ type: "all", size: null, sort: "site" }, store.get("f") || {}, { q: "" });
 let current = null, curSize = null;
-// store items come in any size: shoes "на вибір", clothing in the priority ranges
-const ANY = "на вибір";
+// store items: clothing in the priority ranges, shoes as "36–47 EU"
 const RANGE = { "XS–S": ["XS", "S"], "M–L": ["M", "L"] };
-const fits = (v, z) => sizeOf(v) === z || (RANGE[v.size] || []).includes(z) || (v.size === ANY && !!v.shop && (z === ANY || isFinite(parseFloat(z))));
-const firstSize = v => RANGE[v.size] ? RANGE[v.size][0] : sizeOf(v);
-function sizesOf(group) {
-  const out = new Set();
-  group.forEach(v => (RANGE[v.size] || [sizeOf(v)]).forEach(z => out.add(z)));
-  const real = [...out].filter(z => z !== ANY).sort((a, b) => rank(a) - rank(b));
-  return out.has(ANY) ? real.concat([ANY]) : real;
+function expand(size) {
+  if (RANGE[size]) return RANGE[size];
+  const m = String(size).match(/^(\d+(?:\.5)?)–(\d+(?:\.5)?)/);
+  if (!m) return [String(size).replace(/\s*EU$/, "")];
+  const out = []; for (let x = +m[1]; x <= +m[2]; x += 0.5) out.push(String(x)); return out;
 }
+const fits = (v, z) => expand(v.size).includes(z);
+const firstSize = v => expand(v.size)[0];
+function sizesOf(group) { return [...new Set(group.flatMap(v => expand(v.size)))].sort((a, b) => rank(a) - rank(b)); }
 
 function pill(label, count, on, fn, cls = "") {
   const b = document.createElement("button");
@@ -191,7 +191,7 @@ function render() {
   });
   const pool = base.filter(it => st.type === "all" || typeOf(it) === st.type);
   // sizes only make sense inside one category (shoe sizes and S/M/L don't mix)
-  const sizes = st.type === "all" ? [] : [...new Set(pool.map(sizeOf).filter(isRealSize))].sort((a, b) => rank(a) - rank(b));
+  const sizes = st.type === "all" ? [] : [...new Set(pool.flatMap(v => expand(v.size)).filter(isRealSize))].sort((a, b) => rank(a) - rank(b));
   if (st.size && !sizes.includes(st.size)) st.size = null;
   const sz = $("sizes"); sz.innerHTML = "";
   sz.style.display = sizes.length > 1 ? "" : "none";
@@ -261,9 +261,9 @@ function openItem(it, size) {
           <div><b>${money(o.price)} грн</b>${esc((metaOf(o).cn || o.color).replace(/^нові з магазину · /, "нові · "))}</div>
         </button>`).join("")}</div>` : ""}
       <dl class="spec">
-        <div><dt>Розмір</dt><dd>${esc(it.shop ? (curSize === ANY ? "будь-який, напишіть свій" : curSize + " (або інший, який є в магазині)") : it.size)}</dd></div>
+        <div><dt>Розмір</dt><dd>${esc(it.shop ? (curSize + " (є " + it.size.replace(" EU", "") + ")") : it.size)}</dd></div>
         <div><dt>Колір</dt><dd>${esc(m.cn || it.color)}</dd></div>
-        <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>${it.shop ? `<div><dt>Наявність</dt><dd>нова, з магазину (${esc(it.shop)}), будь-який розмір, який там є; 3–4 тижні. Ціна вже з доставкою й митом</dd></div>` : ""}
+        <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>${it.shop ? `<div><dt>Наявність</dt><dd>нова, з магазину (${esc(it.shop)}), розміри ${esc(it.size)}, перед замовленням перевіримо ваш; 3–4 тижні. Ціна вже з доставкою й митом</dd></div>` : ""}
         <div><dt>Доставка</dt><dd>Нова Пошта по Україні</dd></div>
       </dl>
       <div class="note">«Замовити» відкриє чат із продавцем, повідомлення вже буде написане — лишиться надіслати.</div>
@@ -301,7 +301,7 @@ function openChat(text) {
   if (inTg) tg.openTelegramLink(url); else window.open(url, "_blank");
 }
 function order() {
-  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.shop ? (curSize === ANY ? "(напишу свій)" : curSize) : current.size}, ${current.cond}, ${money(current.price)} грн`);
+  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.shop ? curSize : current.size}, ${current.cond}, ${money(current.price)} грн`);
 }
 function ask() {
   const what = st.q ? ` (шукаю: ${st.q})` : "";
