@@ -121,7 +121,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 <button class="back" id="back" aria-label="Назад">←</button>
 <button class="buy" id="buy"></button>
 
-<script src="data.js?v=150f91e8"></script>
+<script src="data.js?v=f516ffd7"></script>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
 const inTg = !!(tg && tg.platform && tg.platform !== "unknown");
@@ -187,7 +187,7 @@ function render() {
     sz.appendChild(pill("Усі розміри", null, !st.size, () => { st.size = null; render(); }));
     sizes.forEach(s => sz.appendChild(pill(s, null, st.size === s, () => { st.size = st.size === s ? null : s; render(); }, "size")));
   }
-  let list = pool.filter(it => !st.size || sizeOf(it) === st.size);
+  let list = pool.filter(it => !st.size || sizeOf(it) === st.size || !!it.shop);
   if (st.sort === "cheap") list = list.slice().sort((a, b) => a.price - b.price);
   if (st.sort === "dear") list = list.slice().sort((a, b) => b.price - a.price);
   if (st.sort === "new") list = list.slice().sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
@@ -195,7 +195,7 @@ function render() {
   $("cnt").textContent = list.length + " " + plural(list.length, ["товар", "товари", "товарів"]);
   $("grid").innerHTML = list.map(it => `
     <button class="card" data-i="${STOCK.indexOf(it)}">
-      <div class="ph"><img loading="lazy" decoding="async" src="${esc(thumb(it.imgs[0]))}" alt="">${it.isNew ? '<span class="tag">Нові</span>' : ""}</div>
+      <div class="ph"><img loading="lazy" decoding="async" src="${esc(thumb(it.imgs[0]))}" alt="">${it.shop ? '<span class="tag">З магазину</span>' : it.isNew ? '<span class="tag">Нові</span>' : ""}</div>
       <div class="n">${esc(it.name)}</div>
       <div class="p"><strong>${money(it.price)} грн</strong><span>${esc(sizeOf(it))}</span></div>
     </button>`).join("") + (list.length
@@ -246,7 +246,7 @@ function openItem(it) {
       <dl class="spec">
         <div><dt>Розмір</dt><dd>${esc(it.size)}</dd></div>
         <div><dt>Колір</dt><dd>${esc(m.cn || it.color)}</dd></div>
-        <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>
+        <div><dt>Стан</dt><dd>${esc(it.cond)}</dd></div>${it.shop ? `<div><dt>Наявність</dt><dd>нова, з магазину (${esc(it.shop)}), будь-який розмір, який там є; 3–4 тижні. Ціна вже з доставкою й митом</dd></div>` : ""}
         <div><dt>Доставка</dt><dd>Нова Пошта по Україні</dd></div>
       </dl>
       <div class="note">«Замовити» відкриє чат із продавцем, повідомлення вже буде написане — лишиться надіслати.</div>
@@ -278,7 +278,7 @@ function openChat(text) {
   if (inTg) tg.openTelegramLink(url); else window.open(url, "_blank");
 }
 function order() {
-  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.size}, ${current.cond}, ${money(current.price)} грн`);
+  if (current) openChat(`Хочу замовити з каталогу: ${current.name}, розмір ${current.shop ? "(напишу свій)" : current.size}, ${current.cond}, ${money(current.price)} грн`);
 }
 function ask() {
   const what = st.q ? ` (шукаю: ${st.q})` : "";
